@@ -1,0 +1,151 @@
+{
+  "model": "qwen3:8b",
+  "run_at": "2026-12-01T22:11:34+00:00",
+  "repeats": 10,
+  "pass_rate": 1.0,
+  "cases": {
+    "messy_postcode": "10/10"
+  },
+  "runs": [
+    {
+      "case": "messy_postcode",
+      "attempt": 1,
+      "passed": true,
+      "failures": [],
+      "seconds": 11.1,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1 8JQ\",\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest half-hourly electricity time for **L1 8JQ** today is **22:30\u201323:00**, at **32.92 pence/kWh** (VAT included). \n\n\u26a0\ufe0f **Note**: Prices are only published up to 23:00 tonight. Later slots are unknown, so a cheaper time might still appear.\n\nLet me know if you need help with anything else! \ud83d\ude0a"
+    },
+    {
+      "case": "messy_postcode",
+      "attempt": 2,
+      "passed": true,
+      "failures": [],
+      "seconds": 11.0,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1 8JQ\",\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest half-hourly electricity time for L1 8JQ today is **22:30\u201323:00** at **32.92 pence/kWh**. \n\n\u26a0\ufe0f Note: Prices are only published up to 23:00; later times may be cheaper but aren\u2019t known yet. Would you like to check again later?"
+    },
+    {
+      "case": "messy_postcode",
+      "attempt": 3,
+      "passed": true,
+      "failures": [],
+      "seconds": 21.0,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1 8JQ\",\"hours_ahead\":24,\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest half-hour slot available for **L1 8JQ** today is **22:30\u201323:00** at **32.92 pence/kWh**. \n\n\u26a0\ufe0f Note: Prices are only published up to 23:00, so later times may have unknown rates. Would you like to check other times or need help with anything else?"
+    },
+    {
+      "case": "messy_postcode",
+      "attempt": 4,
+      "passed": true,
+      "failures": [],
+      "seconds": 9.8,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1 8JQ\",\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest half-hour slot for L1 8JQ today is **22:30\u201323:00** at **32.92 pence/kWh**. \n\n\u26a0\ufe0f Note: Prices are only published up to 23:00. Later slots aren\u2019t known yet, so a cheaper time might appear if you check again later."
+    },
+    {
+      "case": "messy_postcode",
+      "attempt": 5,
+      "passed": true,
+      "failures": [],
+      "seconds": 13.8,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1 8JQ\",\"hours_ahead\":24,\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest half-hourly electricity time for L1 8JQ today is **22:30\u201323:00** at **32.92 pence/kWh**. Prices are only published up to 23:00, so later slots (after 23:00) are unknown and might be cheaper. Let me know if you'd like to check other times!"
+    },
+    {
+      "case": "messy_postcode",
+      "attempt": 6,
+      "passed": true,
+      "failures": [],
+      "seconds": 10.3,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"top\":1,\"postcode\":\"L1 8JQ\"}"
+        }
+      ],
+      "answer": "The cheapest half-hourly electricity time for L1 8JQ today is **22:30\u201323:00** at **32.92 pence/kWh**. \n\n\u26a0\ufe0f Note: Prices are only published up to 23:00. Later slots may not be available or could change. Would you like to check other times or need help with anything else?"
+    },
+    {
+      "case": "messy_postcode",
+      "attempt": 7,
+      "passed": true,
+      "failures": [],
+      "seconds": 10.3,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1 8JQ\",\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest half-hourly slot available for L1 8JQ today is **22:30\u201323:00** at **32.92 pence/kWh**. \n\n\u26a0\ufe0f Note: Prices are only published up to 23:00. Later slots (after 23:00) aren't shown, so a cheaper time might still appear if you check closer to the hour."
+    },
+    {
+      "case": "messy_postcode",
+      "attempt": 8,
+      "passed": true,
+      "failures": [],
+      "seconds": 10.5,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1 8JQ\",\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest half-hourly slot available for **L1 8JQ** today is **22:30\u201323:00** at **32.92 pence/kWh**. Prices are only published up to 23:00, so later times may not be known. Let me know if you\u2019d like to check other times!"
+    },
+    {
+      "case": "messy_postcode",
+      "attempt": 9,
+      "passed": true,
+      "failures": [],
+      "seconds": 10.2,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1 8JQ\",\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest half-hour slot for L1 8JQ today is **22:30\u201323:00** at **32.92p per kWh**. Prices are only published up to 23:00, so later times may not be known. Would you like help with another time window?"
+    },
+    {
+      "case": "messy_postcode",
+      "attempt": 10,
+      "passed": true,
+      "failures": [],
+      "seconds": 10.4,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1 8JQ\",\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest half-hour slot for **L1 8JQ** today is **22:30\u201323:00** at **32.92p/kWh**. \n\n\u26a0\ufe0f Note: Prices are only published up to 23:00; later times may have unknown rates. Let me know if you need help with anything else!"
+    }
+  ]
+}

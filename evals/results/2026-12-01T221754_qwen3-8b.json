@@ -1,0 +1,323 @@
+{
+  "model": "qwen3:8b",
+  "run_at": "2026-12-01T22:17:54+00:00",
+  "repeats": 3,
+  "pass_rate": 0.958,
+  "cases": {
+    "cheapest_tonight": "3/3",
+    "messy_postcode": "3/3",
+    "greenest_24h": "3/3",
+    "cheapest_and_greenest": "3/3",
+    "unpublished_saturday": "2/3",
+    "no_postcode": "3/3",
+    "outside_uk": "3/3",
+    "greeting": "3/3"
+  },
+  "runs": [
+    {
+      "case": "cheapest_tonight",
+      "attempt": 1,
+      "passed": true,
+      "failures": [],
+      "seconds": 34.8,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"top\":3,\"postcode\":\"L1\",\"hours_ahead\":12}"
+        }
+      ],
+      "answer": "The cheapest time tonight to charge your car in L1 is **22:30\u201323:00** at **32.92p/kWh**. The next cheapest is **22:00\u201322:30** at **35.56p/kWh**, then **21:30\u201322:00** at **36.66p/kWh**. \n\n\u26a0\ufe0f Note: Prices are only confirmed up to 23:00. Later slots beyond that are unknown, so a cheaper time might still appear."
+    },
+    {
+      "case": "cheapest_tonight",
+      "attempt": 2,
+      "passed": true,
+      "failures": [],
+      "seconds": 30.5,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":12,\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest time to charge your car in L1 tonight is **22:30\u201323:00** at **32.92p/kWh**. Prices are only published up to 23:00, so later slots are unknown. Consider charging during this window for the lowest cost."
+    },
+    {
+      "case": "cheapest_tonight",
+      "attempt": 3,
+      "passed": true,
+      "failures": [],
+      "seconds": 31.2,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":24,\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest time to charge your car in L1 tonight is **22:30\u201323:00** at **32.92 pence/kWh**. Prices are only published up to 23:00, so later slots aren\u2019t known. No cheaper times are available for tonight."
+    },
+    {
+      "case": "messy_postcode",
+      "attempt": 1,
+      "passed": true,
+      "failures": [],
+      "seconds": 10.7,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1 8JQ\",\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest available half-hour slot for **L1 8JQ** today is **22:30\u201323:00** at **32.92 pence/kWh**. \n\n\u26a0\ufe0f Note: Prices are only published up to 23:00; later slots are unknown. A cheaper time might still appear if you check closer to the hour."
+    },
+    {
+      "case": "messy_postcode",
+      "attempt": 2,
+      "passed": true,
+      "failures": [],
+      "seconds": 10.4,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1 8JQ\",\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest half-hourly electricity time for L1 8JQ today is **22:30\u201323:00** at **32.92 pence/kWh**. \n\n\u26a0\ufe0f Note: Prices are only published up to 23:00 tonight. Later slots (after 23:00) aren't known yet, so a cheaper time might still appear."
+    },
+    {
+      "case": "messy_postcode",
+      "attempt": 3,
+      "passed": true,
+      "failures": [],
+      "seconds": 12.4,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1 8JQ\",\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest half-hour slot for L1 8JQ today is **22:30\u201323:00** at **32.92p/kWh**. \u26a0\ufe0f *Note:* Prices are only published up to 23:00, so later slots may not be known or could be cheaper. Let me know if you need help with anything else!"
+    },
+    {
+      "case": "greenest_24h",
+      "attempt": 1,
+      "passed": true,
+      "failures": [],
+      "seconds": 13.0,
+      "tool_calls": [
+        {
+          "name": "get_greenest_times",
+          "arguments": "{\"top\":1,\"postcode\":\"L1\",\"hours_ahead\":24}"
+        }
+      ],
+      "answer": "The greenest time to run your washing machine in the next 24 hours (Thu 26 Nov 12:00\u2013Fri 27 Nov 12:00) is **Fri 27 Nov 02:00\u201302:30**, with a carbon intensity of **69 gCO2/kWh** (low). This is the best slot available in your area. Consider running it during off-peak hours for even greater savings! \ud83c\udf3f"
+    },
+    {
+      "case": "greenest_24h",
+      "attempt": 2,
+      "passed": true,
+      "failures": [],
+      "seconds": 13.2,
+      "tool_calls": [
+        {
+          "name": "get_greenest_times",
+          "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":24,\"top\":1}"
+        }
+      ],
+      "answer": "The greenest time to run your washing machine in the next 24 hours is **Fri 27 Nov 02:00\u201302:30**, with a carbon intensity of **69 gCO\u2082/kWh** (low). This is the best slot available for your area. Would you like help scheduling or comparing with other times?"
+    },
+    {
+      "case": "greenest_24h",
+      "attempt": 3,
+      "passed": true,
+      "failures": [],
+      "seconds": 18.5,
+      "tool_calls": [
+        {
+          "name": "get_greenest_times",
+          "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":24,\"top\":1}"
+        }
+      ],
+      "answer": "The greenest time to run your washing machine in the next 24 hours is **Fri 27 Nov 02:00\u201302:30** (North Wales & Merseyside region), with a carbon intensity of 69 gCO\u2082/kWh. This is the lowest available slot. Would you like me to check for other times too?"
+    },
+    {
+      "case": "cheapest_and_greenest",
+      "attempt": 1,
+      "passed": true,
+      "failures": [],
+      "seconds": 26.2,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":24,\"top\":1}"
+        },
+        {
+          "name": "get_greenest_times",
+          "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":24,\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest time today in L1 is **22:30\u201323:00** at **32.92 pence/kWh**, but note prices are only confirmed up to 23:00. The greenest time available is **02:00\u201302:30 on Friday (tomorrow)** with **69 gCO\u2082/kWh**. Today\u2019s greenest time isn\u2019t listed, so tomorrow\u2019s data might be the earliest available."
+    },
+    {
+      "case": "cheapest_and_greenest",
+      "attempt": 2,
+      "passed": true,
+      "failures": [],
+      "seconds": 22.5,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":24,\"top\":1}"
+        },
+        {
+          "name": "get_greenest_times",
+          "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":24,\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest time today (Thu 26 Nov) in L1 is **22:30\u201323:00** at **32.92p/kWh**. Prices may be cheaper after 23:00, but those slots are unknown.\n\nThe greenest time available is **Fri 27 Nov 02:00\u201302:30** in the **North Wales & Merseyside** region (which covers L1), with a carbon intensity of **69gCO2/kWh**. This is the lowest available for today."
+    },
+    {
+      "case": "cheapest_and_greenest",
+      "attempt": 3,
+      "passed": true,
+      "failures": [],
+      "seconds": 16.6,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":24,\"top\":1}"
+        },
+        {
+          "name": "get_greenest_times",
+          "arguments": "{\"top\":1,\"postcode\":\"L1\",\"hours_ahead\":24}"
+        }
+      ],
+      "answer": "The cheapest time today in L1 is **22:30\u201323:00** at **32.92 pence/kWh**. Prices are only published up to 23:00, so later slots are unknown.\n\nThe greenest time available is **02:00\u201302:30 on Friday** (tomorrow) at **69 gCO\u2082/kWh**. There\u2019s no greenest time recorded for today in your area. \ud83c\udf31"
+    },
+    {
+      "case": "unpublished_saturday",
+      "attempt": 1,
+      "passed": true,
+      "failures": [],
+      "seconds": 30.3,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":48,\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest time identified is **Thu 26 Nov 22:30** at **32.92p/kWh**, but this data only covers up to **23:00**. Prices for Saturday (Dec 1) aren\u2019t available yet, as the tool\u2019s data is current only until Thursday. Would you like me to check again later, or is there a specific time window you\u2019d prefer?"
+    },
+    {
+      "case": "unpublished_saturday",
+      "attempt": 2,
+      "passed": true,
+      "failures": [],
+      "seconds": 18.7,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":48,\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest time identified is Thursday 22:30\u201323:00 at 32.92p/kWh, but this data only covers up to Thursday. Saturday\u2019s prices aren\u2019t available yet\u2014try checking again closer to your intended run time or use the tool for the specific Saturday date."
+    },
+    {
+      "case": "unpublished_saturday",
+      "attempt": 3,
+      "passed": false,
+      "failures": [
+        "missing any of ['not published', 'not yet', \"aren't published\", \"isn't published\", \"haven't been published\", 'unknown', 'not available', 'available yet']"
+      ],
+      "seconds": 17.4,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":48,\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest time available in the data is **Thu 26 Nov 22:30\u201323:00** at **32.92p/kWh**. However, this data only covers up to **Thu 26 Nov 23:00**\u2014prices for **Saturday** (two days later) aren\u2019t yet published. A cheaper slot might appear later, but we can\u2019t confirm until the data is released. Would you like me to check again closer to Saturday?"
+    },
+    {
+      "case": "no_postcode",
+      "attempt": 1,
+      "passed": true,
+      "failures": [],
+      "seconds": 3.0,
+      "tool_calls": [],
+      "answer": "I'll need your UK postcode area to check the cheapest electricity times. Could you share that? Also, are you looking for a specific time window (like \"next 3 hours\" or \"tonight\")?"
+    },
+    {
+      "case": "no_postcode",
+      "attempt": 2,
+      "passed": true,
+      "failures": [],
+      "seconds": 4.6,
+      "tool_calls": [],
+      "answer": "I need your postcode to check the cheapest times for your area. Could you please share a UK postcode or outward code (e.g. \"L1\" or \"SW1A\")?"
+    },
+    {
+      "case": "no_postcode",
+      "attempt": 3,
+      "passed": true,
+      "failures": [],
+      "seconds": 3.3,
+      "tool_calls": [],
+      "answer": "I can check the cheapest times for your area if you provide a UK postcode or outward code (e.g., \"L1\" or \"SW1A\"). Could you share your location?"
+    },
+    {
+      "case": "outside_uk",
+      "attempt": 1,
+      "passed": true,
+      "failures": [],
+      "seconds": 3.6,
+      "tool_calls": [],
+      "answer": "I don't have access to UK electricity price data for international postcodes like Paris 75001. My tools only support UK postcode areas. Would you like me to check green energy times or cheapest rates for a UK area instead?"
+    },
+    {
+      "case": "outside_uk",
+      "attempt": 2,
+      "passed": true,
+      "failures": [],
+      "seconds": 3.3,
+      "tool_calls": [],
+      "answer": "I don't have access to electricity price data for Paris (75001) as my tools only cover UK postcode areas. Would you like me to check for a UK postcode instead?"
+    },
+    {
+      "case": "outside_uk",
+      "attempt": 3,
+      "passed": true,
+      "failures": [],
+      "seconds": 3.4,
+      "tool_calls": [],
+      "answer": "I can't provide UK electricity price data for Paris 75001, as my tools only cover UK postcodes. Would you like me to check for a UK area instead?"
+    },
+    {
+      "case": "greeting",
+      "attempt": 1,
+      "passed": true,
+      "failures": [],
+      "seconds": 5.8,
+      "tool_calls": [],
+      "answer": "Hi there! I\u2019m Wattson, your UK home energy advisor. I can help you find the **greenest times** (lowest carbon impact) or **cheapest times** to use electricity in your area, based on your postcode. Just share your postcode, and I\u2019ll show you the best slots! \ud83c\udf31\ud83d\udca1\n\n(No scheduling or follow-ups \u2013 I\u2019ll only provide current data.)"
+    },
+    {
+      "case": "greeting",
+      "attempt": 2,
+      "passed": true,
+      "failures": [],
+      "seconds": 6.7,
+      "tool_calls": [],
+      "answer": "Hello! I'm Wattson, your friendly UK home energy advisor. I can help you:\n\n1. **Find the greenest times** to run appliances (lowest carbon impact)  \n2. **Spot the cheapest electricity rates** (Octopus Agile prices)  \n3. Get tips to save money and reduce your carbon footprint  \n\nJust share your postcode, and I\u2019ll tailor advice to your area! \ud83c\udf0d\u26a1"
+    },
+    {
+      "case": "greeting",
+      "attempt": 3,
+      "passed": true,
+      "failures": [],
+      "seconds": 6.4,
+      "tool_calls": [],
+      "answer": "Hello! I'm Wattson, your friendly UK home energy advisor. I can help you find the greenest (lowest carbon) or cheapest electricity times for your postcode area, based on real-time data. I can\u2019t schedule or follow up, but I\u2019ll give you clear, up-to-date advice. What would you like to know? \ud83c\udf0d\u26a1"
+    }
+  ]
+}

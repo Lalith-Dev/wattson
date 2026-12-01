@@ -102,7 +102,12 @@ def _spec(name: str, description: str) -> dict[str, Any]:
                     },
                     "hours_ahead": {
                         "type": "integer",
-                        "description": "How many hours ahead to search (1-48)",
+                        "description": (
+                            "How many hours ahead to search (1-48, default 24). "
+                            "Leave it out unless the user names a time window, "
+                            "like 'tonight' or 'the next 3 hours'. Every result "
+                            "is already a half-hour slot."
+                        ),
                     },
                     "top": {
                         "type": "integer",
