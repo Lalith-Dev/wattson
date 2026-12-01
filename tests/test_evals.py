@@ -1,3 +1,4 @@
+import json
 from datetime import UTC, datetime
 
 from wattson.evals import (
@@ -7,8 +8,9 @@ from wattson.evals import (
     ReplayOctopus,
     check,
     load_cases,
+    run,
 )
-from wattson.llm import FunctionCall, Message, ToolCall
+from wattson.llm import Choice, FunctionCall, LLMSettings, Message, ToolCall
 from wattson.tools import EnergyTools
 
 
@@ -68,3 +70,39 @@ def test_frozen_world_matches_expected_answers():
     assert tools.greenest_times("L1")["slots"][0]["gco2_per_kwh"] == 69
     assert "later slots are unknown" in tools.cheapest_times("L1", 48)["note"]
     assert FROZEN_NOW == datetime(2026, 11, 26, 12, 0, tzinfo=UTC)
+
+
+class CannedLLM:
+    """A fake brain that always gives the same answer, without tools."""
+
+    def __init__(self, answer: str) -> None:
+        self.answer = answer
+        self.settings = LLMSettings(model="canned-model")
+
+    def chat(self, messages, tools=None) -> Choice:
+        message = Message(role="assistant", content=self.answer)
+        return Choice(message=message, finish_reason="stop")
+
+
+def test_run_repeats_and_saves_results(tmp_path):
+    case = Case(
+        id="needs_postcode",
+        question="q",
+        expect_tools=[],
+        must_include_any=["postcode"],
+    )
+    llm = CannedLLM("Please tell me your postcode.")
+
+    exit_code = run([case], repeats=3, llm=llm, results_dir=tmp_path)
+
+    saved = json.loads(next(tmp_path.glob("*.json")).read_text())
+    assert exit_code == 0
+    assert saved["model"] == "canned-model"
+    assert saved["cases"] == {"needs_postcode": "3/3"}
+    assert len(saved["runs"]) == 3
+
+
+def test_run_exit_code_is_1_when_anything_fails(tmp_path):
+    case = Case(id="c", question="q", expect_tools=[], must_include=["32.92"])
+
+    assert run([case], llm=CannedLLM("No idea."), results_dir=tmp_path) == 1

@@ -1,8 +1,9 @@
 """Run the golden eval set against the real LLM, in a frozen world.
 
-Usage: uv run python -m wattson.evals
+Usage: uv run python -m wattson.evals [--repeats 3] [--verbose] [--case ID]
 """
 
+import argparse
 import json
 import re
 import sys
@@ -13,13 +14,14 @@ from pathlib import Path
 
 from wattson.agent import Agent
 from wattson.carbon import RegionalForecastResponse
-from wattson.llm import Message
+from wattson.llm import LLMClient, LLMSettings, Message
 from wattson.octopus import UnitRate
 from wattson.tools import EnergyTools
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests" / "fixtures"
 CASES = ROOT / "evals" / "cases.json"
+RESULTS = ROOT / "evals" / "results"
 FROZEN_NOW = datetime(2026, 11, 26, 12, 0, tzinfo=UTC)  # matches the saved data
 
 # Decimals like 32.92, or whole numbers right before "g" like "69 gCO2/kWh"
@@ -91,29 +93,84 @@ def load_cases(path: Path = CASES) -> list[Case]:
     return [Case(**raw) for raw in json.loads(path.read_text())]
 
 
-def run(cases: list[Case]) -> int:
-    passed = 0
+def run(
+    cases: list[Case],
+    repeats: int = 1,
+    verbose: bool = False,
+    llm: LLMClient | None = None,
+    results_dir: Path = RESULTS,
+) -> int:
+    """Run every case `repeats` times, print a report and save it as JSON."""
+    model = llm.settings.model if llm else LLMSettings().model
+    records: list[dict] = []
+    pass_counts: dict[str, int] = {}
+
     for case in cases:
-        tools = EnergyTools(
-            carbon=ReplayCarbon(), octopus=ReplayOctopus(), now=lambda: FROZEN_NOW
-        )
-        agent = Agent(tools=tools)
+        passes = 0
+        for attempt in range(1, repeats + 1):
+            tools = EnergyTools(
+                carbon=ReplayCarbon(), octopus=ReplayOctopus(), now=lambda: FROZEN_NOW
+            )
+            agent = Agent(llm=llm, tools=tools)
 
-        started = time.perf_counter()
-        answer = agent.ask(case.question)
-        seconds = time.perf_counter() - started
+            started = time.perf_counter()
+            answer = agent.ask(case.question)
+            seconds = time.perf_counter() - started
 
-        failures = check(case, answer, agent.trace)
-        print(f"[{'PASS' if not failures else 'FAIL'}] {case.id} ({seconds:.0f}s)")
-        for failure in failures:
-            print(f"    - {failure}")
-        if failures:
-            print(f"    answer: {' '.join(answer.split())[:300]}")
-        passed += not failures
+            failures = check(case, answer, agent.trace)
+            passes += not failures
+            records.append(
+                {
+                    "case": case.id,
+                    "attempt": attempt,
+                    "passed": not failures,
+                    "failures": failures,
+                    "seconds": round(seconds, 1),
+                    "answer": answer,
+                }
+            )
+            if verbose or failures:
+                print(f"    #{attempt} ({seconds:.0f}s): {' '.join(answer.split())}")
+                for failure in failures:
+                    print(f"        - {failure}")
 
-    print(f"\nScore: {passed}/{len(cases)}")
-    return 0 if passed == len(cases) else 1
+        pass_counts[case.id] = passes
+        status = "PASS" if passes == repeats else "FLAKY" if passes else "FAIL"
+        print(f"[{status}] {case.id}: {passes}/{repeats}")
+
+    total = len(cases) * repeats
+    passed = sum(pass_counts.values())
+    print(f"\nModel: {model} | pass rate: {passed}/{total} ({passed / total:.0%})")
+
+    run_at = datetime.now(UTC)
+    results_dir.mkdir(parents=True, exist_ok=True)
+    path = results_dir / f"{run_at:%Y-%m-%dT%H%M%S}_{model.replace(':', '-')}.json"
+    summary = {
+        "model": model,
+        "run_at": run_at.isoformat(timespec="seconds"),
+        "repeats": repeats,
+        "pass_rate": round(passed / total, 3),
+        "cases": {case_id: f"{n}/{repeats}" for case_id, n in pass_counts.items()},
+        "runs": records,
+    }
+    path.write_text(json.dumps(summary, indent=2) + "\n")
+    print(f"Saved {path.relative_to(path.parents[2])}")
+
+    return 0 if passed == total else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Run Wattson's golden evals.")
+    parser.add_argument("--repeats", type=int, default=1, help="runs per case")
+    parser.add_argument("-v", "--verbose", action="store_true", help="show answers")
+    parser.add_argument("--case", action="append", help="only run this case id")
+    args = parser.parse_args(argv)
+
+    cases = load_cases()
+    if args.case:
+        cases = [case for case in cases if case.id in args.case]
+    return run(cases, repeats=args.repeats, verbose=args.verbose)
 
 
 if __name__ == "__main__":
-    sys.exit(run(load_cases()))
+    sys.exit(main())
