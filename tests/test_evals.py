@@ -9,6 +9,7 @@ from wattson.evals import (
     check,
     load_cases,
     run,
+    tool_calls_in,
 )
 from wattson.llm import Choice, FunctionCall, LLMSettings, Message, ToolCall
 from wattson.tools import EnergyTools
@@ -106,3 +107,15 @@ def test_run_exit_code_is_1_when_anything_fails(tmp_path):
     case = Case(id="c", question="q", expect_tools=[], must_include=["32.92"])
 
     assert run([case], llm=CannedLLM("No idea."), results_dir=tmp_path) == 1
+
+
+def test_tool_calls_in_keeps_exact_arguments():
+    trace = trace_with("get_cheapest_times", "{}")
+    trace[1].tool_calls[0].function.arguments = '{"postcode": "L1", "hours_ahead": 1}'
+
+    assert tool_calls_in(trace) == [
+        {
+            "name": "get_cheapest_times",
+            "arguments": '{"postcode": "L1", "hours_ahead": 1}',
+        }
+    ]

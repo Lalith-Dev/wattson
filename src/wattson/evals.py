@@ -61,14 +61,22 @@ class Case:
     must_include_any: list[str] = field(default_factory=list)  # one must appear
 
 
+def tool_calls_in(trace: list[Message]) -> list[dict[str, str]]:
+    """Every tool the agent asked for, with the exact arguments it sent."""
+    return [
+        {"name": call.function.name, "arguments": call.function.arguments}
+        for message in trace
+        for call in message.tool_calls or []
+    ]
+
+
 def check(case: Case, answer: str, trace: list[Message]) -> list[str]:
     """Return a list of failures. An empty list means the case passed."""
     failures = []
     text = answer.lower()
 
-    called = sorted(
-        {call.function.name for m in trace for call in (m.tool_calls or [])}
-    )
+    called = sorted({call["name"] for call in tool_calls_in(trace)})
+
     if case.expect_tools is not None and called != sorted(case.expect_tools):
         failures.append(f"tools: expected {sorted(case.expect_tools)}, got {called}")
 
@@ -118,6 +126,7 @@ def run(
             seconds = time.perf_counter() - started
 
             failures = check(case, answer, agent.trace)
+            tool_calls = tool_calls_in(agent.trace)
             passes += not failures
             records.append(
                 {
@@ -126,11 +135,14 @@ def run(
                     "passed": not failures,
                     "failures": failures,
                     "seconds": round(seconds, 1),
+                    "tool_calls": tool_calls,
                     "answer": answer,
                 }
             )
             if verbose or failures:
                 print(f"    #{attempt} ({seconds:.0f}s): {' '.join(answer.split())}")
+                for call in tool_calls:
+                    print(f"        tool: {call['name']}({call['arguments']})")
                 for failure in failures:
                     print(f"        - {failure}")
 

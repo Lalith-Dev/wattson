@@ -1,0 +1,83 @@
+{
+  "model": "qwen3:8b",
+  "run_at": "2026-12-01T22:06:56+00:00",
+  "repeats": 5,
+  "pass_rate": 0.8,
+  "cases": {
+    "messy_postcode": "4/5"
+  },
+  "runs": [
+    {
+      "case": "messy_postcode",
+      "attempt": 1,
+      "passed": true,
+      "failures": [],
+      "seconds": 15.7,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"top\":1,\"hours_ahead\":24,\"postcode\":\"L1 8JQ\"}"
+        }
+      ],
+      "answer": "The cheapest half-hourly electricity time for **L1 8JQ** today is **22:30\u201323:00**, at **32.92 pence/kWh**. \n\n\u26a0\ufe0f Note: Prices are only published up to 23:00. Later slots may not be known or could be cheaper. Let me know if you need more details!"
+    },
+    {
+      "case": "messy_postcode",
+      "attempt": 2,
+      "passed": true,
+      "failures": [],
+      "seconds": 11.5,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1 8JQ\",\"hours_ahead\":24,\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest half-hourly slot available for L1 8JQ today is **22:30\u201323:00** at **32.92p/kWh**. Prices are only published up to 23:00, so cheaper times after that are unknown. Check back closer to your usage time if you need more precise data!"
+    },
+    {
+      "case": "messy_postcode",
+      "attempt": 3,
+      "passed": false,
+      "failures": [
+        "missing '32.92'"
+      ],
+      "seconds": 11.3,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"hours_ahead\":1,\"postcode\":\"L1 8JQ\",\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest half-hour in your area (L1 8JQ) today is from **Thu 26 Nov 12:30 to 13:00** at **47.6 pence/kWh**. This rate is valid until 13:00. Would you like help with anything else?"
+    },
+    {
+      "case": "messy_postcode",
+      "attempt": 4,
+      "passed": true,
+      "failures": [],
+      "seconds": 11.5,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1 8JQ\",\"hours_ahead\":24,\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest half-hourly electricity time for L1 8JQ today is **22:30\u201323:00** at **32.92p/kWh**. \n\n\u26a0\ufe0f Note: Prices are only published up to 23:00; later slots are unknown. Would you like to check other times or need help with anything else?"
+    },
+    {
+      "case": "messy_postcode",
+      "attempt": 5,
+      "passed": true,
+      "failures": [],
+      "seconds": 13.2,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"hours_ahead\":24,\"postcode\":\"L1 8JQ\",\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest half-hourly electricity time available for **L1 8JQ** in the next 24 hours is **22:30\u201323:00** at **32.92 pence/kWh**. \n\n\u26a0\ufe0f **Note:** Prices are only published up to 23:00 on 26 Nov. Later slots (after 23:00) may have unknown or lower prices, but they aren\u2019t included in this result."
+    }
+  ]
+}
