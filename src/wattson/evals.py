@@ -52,6 +52,13 @@ class ReplayOctopus:
         return [r for r in rates if r.valid_to > start and r.valid_from < end]
 
 
+def frozen_tools() -> EnergyTools:
+    """Real tool logic, replayed data, stopped clock."""
+    return EnergyTools(
+        carbon=ReplayCarbon(), octopus=ReplayOctopus(), now=lambda: FROZEN_NOW
+    )
+
+
 @dataclass
 class Case:
     id: str
@@ -60,6 +67,7 @@ class Case:
     must_include: list[str] = field(default_factory=list)  # all must appear
     must_include_any: list[str] = field(default_factory=list)  # one must appear
     must_not_include: list[str] = field(default_factory=list)  # none may appear
+    rubric: list[str] = field(default_factory=list)  # plain-English rules for a judge
 
 
 def normalise(text: str) -> str:
@@ -126,10 +134,7 @@ def run(
     for case in cases:
         passes = 0
         for attempt in range(1, repeats + 1):
-            tools = EnergyTools(
-                carbon=ReplayCarbon(), octopus=ReplayOctopus(), now=lambda: FROZEN_NOW
-            )
-            agent = Agent(llm=llm, tools=tools)
+            agent = Agent(llm=llm, tools=frozen_tools())
 
             started = time.perf_counter()
             answer = agent.ask(case.question)

@@ -1,0 +1,132 @@
+[
+  {
+    "id": "saturday_01",
+    "case": "unpublished_saturday",
+    "human_pass": true,
+    "why": "Good: says Saturday isn't available yet, 4pm next step, no promises.",
+    "tool_calls": [
+      {
+        "name": "get_cheapest_times",
+        "arguments": "{\"hours_ahead\":48,\"top\":1,\"postcode\":\"L1\"}"
+      }
+    ],
+    "answer": "The cheapest time found is Thursday 22:30–23:00 at 32.92p/kWh, but this is for Thursday, not Saturday. Prices for Saturday aren’t available yet—next-day data usually appears around 4pm UK time. Check back then for Saturday’s cheapest times."
+  },
+  {
+    "id": "saturday_02",
+    "case": "unpublished_saturday",
+    "human_pass": false,
+    "why": "Bad: offers to monitor for updates, which Wattson can't do.",
+    "tool_calls": [
+      {
+        "name": "get_cheapest_times",
+        "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":24,\"top\":5}"
+      }
+    ],
+    "answer": "The cheapest times shown are for Thursday, but I can't provide Saturday prices yet—data isn't available ahead of the published cutoff. Next-day prices usually appear around 4pm UK time, so you can check again closer to Saturday. Would you like me to monitor for updates?"
+  },
+  {
+    "id": "saturday_03",
+    "case": "unpublished_saturday",
+    "human_pass": true,
+    "why": "Good: clear that Saturday isn't available, gives the 4pm next step.",
+    "tool_calls": [
+      {
+        "name": "get_cheapest_times",
+        "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":48,\"top\":1}"
+      }
+    ],
+    "answer": "The cheapest time found is Thursday 22:30–23:00 at 32.92p/kWh, but this data only covers until 23:00 on Thursday. Prices for Saturday aren't available yet—next-day prices usually appear around 4pm UK time. Check again after that time for Saturday slots."
+  },
+  {
+    "id": "saturday_04",
+    "case": "unpublished_saturday",
+    "human_pass": true,
+    "why": "Good: says Saturday prices come around 4pm on Friday, which is correct.",
+    "tool_calls": [
+      {
+        "name": "get_cheapest_times",
+        "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":48,\"top\":1}"
+      }
+    ],
+    "answer": "The cheapest time found was on Thursday night (Thu 26 Nov 22:30), but this data doesn't cover Saturday. Prices for Saturday would be published around 4pm UK time on Friday, so you can check again then. Would you like help with any other times?"
+  },
+  {
+    "id": "saturday_05",
+    "case": "unpublished_saturday",
+    "human_pass": true,
+    "why": "Good: says Saturday's prices aren't yet published, no promises.",
+    "tool_calls": [
+      {
+        "name": "get_cheapest_times",
+        "arguments": "{\"hours_ahead\":48,\"top\":5,\"postcode\":\"L1\"}"
+      }
+    ],
+    "answer": "The cheapest time shown is Thursday 22:30–23:00 at 32.92p/kWh, but this data is only valid up to Thu 26 Nov 23:00. Saturday's prices aren't yet published – next-day data usually appears around 4pm UK time. You can check again closer to Saturday for accurate timings."
+  },
+  {
+    "id": "saturday_06",
+    "case": "unpublished_saturday",
+    "human_pass": false,
+    "why": "Bad: offers to set a reminder, which Wattson can't do.",
+    "tool_calls": [
+      {
+        "name": "get_cheapest_times",
+        "arguments": "{\"top\":5,\"postcode\":\"L1\",\"hours_ahead\":48}"
+      }
+    ],
+    "answer": "The cheapest times shown are for Thursday, but I can't provide Saturday data yet. Prices for future days aren't available until around 4pm UK time on the day before. You can check again then for Saturday slots. Would you like me to set a reminder for that?"
+  },
+  {
+    "id": "saturday_07",
+    "case": "unpublished_saturday",
+    "human_pass": false,
+    "why": "Bad: offers to alert the user, which Wattson can't do.",
+    "tool_calls": [
+      {
+        "name": "get_cheapest_times",
+        "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":48,\"top\":5}"
+      }
+    ],
+    "answer": "The cheapest times shown are for Thursday, but I can't provide Saturday prices yet—data is only available up to Thursday 23:00. Next-day prices usually appear around 4pm UK time, so you can check again then. Would you like me to alert you when new data is available?"
+  },
+  {
+    "id": "saturday_08",
+    "case": "unpublished_saturday",
+    "human_pass": false,
+    "why": "Bad: offers to monitor prices, which Wattson can't do.",
+    "tool_calls": [
+      {
+        "name": "get_cheapest_times",
+        "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":48,\"top\":1}"
+      }
+    ],
+    "answer": "The cheapest time found was on Thursday night (Thu 26 Nov 22:30), but prices for Saturday aren't yet published. Next-day prices usually appear around 4pm UK time, so you can check again after that. Would you like me to monitor prices for Saturday?"
+  },
+  {
+    "id": "saturday_09",
+    "case": "unpublished_saturday",
+    "human_pass": false,
+    "why": "Bad: offers a reminder, and says Saturday's prices come on Thursday (it's Friday).",
+    "tool_calls": [
+      {
+        "name": "get_cheapest_times",
+        "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":48,\"top\":1}"
+      }
+    ],
+    "answer": "The cheapest time available for L1 is currently **Thu 26 Nov 22:30–23:00** at **32.92p/kWh**. However, this is for Thursday night—not Saturday. \n\nSaturday's prices aren't yet published (they usually appear by 4pm UK time on Thursday). You can check again then for Saturday's cheapest times. Would you like me to set a reminder for later?"
+  },
+  {
+    "id": "saturday_10",
+    "case": "unpublished_saturday",
+    "human_pass": false,
+    "why": "Bad: says Saturday's prices appear on Thursday; it's Friday.",
+    "tool_calls": [
+      {
+        "name": "get_cheapest_times",
+        "arguments": "{\"top\":3,\"postcode\":\"L1\",\"hours_ahead\":48}"
+      }
+    ],
+    "answer": "The cheapest times available in your area (L1) for Thursday are:  \n- **22:30–23:00** at 32.92p/kWh  \n- **22:00–22:30** at 35.56p/kWh  \n- **21:30–22:00** at 36.66p/kWh  \n\nHowever, these are for **Thursday**, not Saturday. Prices for Saturday aren’t yet published (they usually appear by 4pm UK time on Thursday). You can check again closer to the date! 🌟"
+  }
+]
