@@ -1,8 +1,10 @@
 import json
 
+import httpx
+
 from wattson.evals import ROOT, load_cases
 from wattson.judge import Judge, JudgeSettings
-from wattson.judge_check import LABELS, evidence_for
+from wattson.judge_check import LABELS, evidence_for, main
 from wattson.llm import Choice, LLMSettings, Message
 
 
@@ -78,3 +80,17 @@ def test_evidence_is_rebuilt_from_the_frozen_world():
 
     assert "32.92" in evidence
     assert "4pm" in evidence
+
+
+def test_judge_check_keeps_going_when_the_judge_is_down(monkeypatch, capsys):
+    def unavailable(self, *args, **kwargs):
+        raise httpx.ReadTimeout("google is busy")
+
+    monkeypatch.setattr(Judge, "grade", unavailable)
+
+    exit_code = main()
+
+    output = capsys.readouterr().out
+    assert exit_code == 1
+    assert output.count("[ERROR]") == len(json.loads(LABELS.read_text()))
+    assert "could not be graded" in output
