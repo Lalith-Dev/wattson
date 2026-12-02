@@ -1,8 +1,9 @@
 """Test the judge against human labels before trusting it.
 
-Usage: uv run python -m wattson.judge_check
+Usage: uv run python -m wattson.judge_check [--id saturday_09 --id saturday_10]
 """
 
+import argparse
 import json
 import sys
 
@@ -26,9 +27,22 @@ def evidence_for(tool_calls: list[dict[str, str]]) -> str:
     return "\n".join(results)
 
 
-def main() -> int:
+def describe(exc: httpx.HTTPError) -> str:
+    """'HTTP 429' is far more useful than 'HTTPStatusError'."""
+    if isinstance(exc, httpx.HTTPStatusError):
+        return f"HTTP {exc.response.status_code}"
+    return exc.__class__.__name__
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Check the judge against labels.")
+    parser.add_argument("--id", action="append", help="only check this label id")
+    args = parser.parse_args(argv)
+
     cases = {case.id: case for case in load_cases()}
     labels = json.loads(LABELS.read_text())
+    if args.id:
+        labels = [item for item in labels if item["id"] in args.id]
     judge = Judge()
     agreed = errors = 0
 
@@ -43,7 +57,7 @@ def main() -> int:
             )
         except httpx.HTTPError as exc:  # still failing after retries: skip, go on
             errors += 1
-            print(f"[ERROR] {item['id']}: judge unavailable ({exc.__class__.__name__})")
+            print(f"[ERROR] {item['id']}: judge unavailable ({describe(exc)})")
             continue
         human = "PASS" if item["human_pass"] else "FAIL"
         verdict = "PASS" if judge_pass else "FAIL"

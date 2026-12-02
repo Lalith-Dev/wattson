@@ -88,9 +88,25 @@ def test_judge_check_keeps_going_when_the_judge_is_down(monkeypatch, capsys):
 
     monkeypatch.setattr(Judge, "grade", unavailable)
 
-    exit_code = main()
+    exit_code = main([])
 
     output = capsys.readouterr().out
     assert exit_code == 1
     assert output.count("[ERROR]") == len(json.loads(LABELS.read_text()))
     assert "could not be graded" in output
+
+
+def test_judge_check_can_run_selected_ids(monkeypatch, capsys):
+    request = httpx.Request("POST", "https://example.test")
+
+    def rate_limited(self, *args, **kwargs):
+        response = httpx.Response(429, request=request)
+        raise httpx.HTTPStatusError("busy", request=request, response=response)
+
+    monkeypatch.setattr(Judge, "grade", rate_limited)
+
+    main(["--id", "saturday_10"])
+
+    output = capsys.readouterr().out
+    assert output.count("[ERROR]") == 1
+    assert "saturday_10: judge unavailable (HTTP 429)" in output
