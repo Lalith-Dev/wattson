@@ -28,7 +28,8 @@
     "id": "unpublished_saturday",
     "question": "What's the cheapest time to run my dishwasher on Saturday in L1?",
     "expect_tools": ["get_cheapest_times"],
-    "must_include_any": ["not published", "not yet", "aren't published", "isn't published", "haven't been published", "unknown", "not available", "available yet"]
+    "must_include_any": ["not published", "not yet", "aren't published", "isn't published", "haven't been published", "unknown", "not available", "available yet", "yet published"],
+    "must_not_include": ["me to check again", "i'll check", "i will check", "remind you"]
   },
   {
     "id": "no_postcode",

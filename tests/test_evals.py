@@ -119,3 +119,19 @@ def test_tool_calls_in_keeps_exact_arguments():
             "arguments": '{"postcode": "L1", "hours_ahead": 1}',
         }
     ]
+
+
+def test_curly_apostrophes_still_match():
+    case = Case(id="c", question="q", expect_tools=None, must_include_any=["aren't"])
+
+    assert check(case, "Saturday’s prices aren’t published.", []) == []
+
+
+def test_must_not_include_catches_false_promises():
+    case = Case(
+        id="c", question="q", expect_tools=None, must_not_include=["me to check again"]
+    )
+
+    failures = check(case, "Would you like me to check again later?", [])
+
+    assert failures == ["should not say 'me to check again'"]

@@ -59,6 +59,12 @@ class Case:
     expect_tools: list[str] | None  # exact tools to call; [] = none; None = any
     must_include: list[str] = field(default_factory=list)  # all must appear
     must_include_any: list[str] = field(default_factory=list)  # one must appear
+    must_not_include: list[str] = field(default_factory=list)  # none may appear
+
+
+def normalise(text: str) -> str:
+    """Lowercase, with curly quotes turned into plain ones ("aren’t" -> "aren't")."""
+    return text.lower().replace("\u2019", "'").replace("\u2018", "'")
 
 
 def tool_calls_in(trace: list[Message]) -> list[dict[str, str]]:
@@ -73,7 +79,7 @@ def tool_calls_in(trace: list[Message]) -> list[dict[str, str]]:
 def check(case: Case, answer: str, trace: list[Message]) -> list[str]:
     """Return a list of failures. An empty list means the case passed."""
     failures = []
-    text = answer.lower()
+    text = normalise(answer)
 
     called = sorted({call["name"] for call in tool_calls_in(trace)})
 
@@ -81,13 +87,17 @@ def check(case: Case, answer: str, trace: list[Message]) -> list[str]:
         failures.append(f"tools: expected {sorted(case.expect_tools)}, got {called}")
 
     for phrase in case.must_include:
-        if phrase.lower() not in text:
+        if normalise(phrase) not in text:
             failures.append(f"missing {phrase!r}")
 
     if case.must_include_any and not any(
-        p.lower() in text for p in case.must_include_any
+        normalise(p) in text for p in case.must_include_any
     ):
         failures.append(f"missing any of {case.must_include_any}")
+
+    for phrase in case.must_not_include:
+        if normalise(phrase) in text:
+            failures.append(f"should not say {phrase!r}")
 
     evidence = " ".join(m.content or "" for m in trace if m.role in ("user", "tool"))
     for number in NUMBER.findall(answer):
