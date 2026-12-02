@@ -82,7 +82,8 @@ class EnergyTools:
         if published_until < horizon:
             result["note"] = (
                 f"Prices are only published up to {uk_time(published_until)}; "
-                "later slots are unknown, so a cheaper time may still appear."
+                "later slots are unknown. Next-day prices usually appear around "
+                "4pm UK time, so the user can ask again after that."
             )
         return result
 

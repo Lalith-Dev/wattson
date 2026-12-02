@@ -1,0 +1,159 @@
+{
+  "model": "qwen3:8b",
+  "run_at": "2026-12-02T09:17:28+00:00",
+  "repeats": 10,
+  "pass_rate": 0.6,
+  "cases": {
+    "unpublished_saturday": "6/10"
+  },
+  "runs": [
+    {
+      "case": "unpublished_saturday",
+      "attempt": 1,
+      "passed": true,
+      "failures": [],
+      "seconds": 28.5,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"hours_ahead\":48,\"top\":1,\"postcode\":\"L1\"}"
+        }
+      ],
+      "answer": "The cheapest time found is Thursday 22:30\u201323:00 at 32.92p/kWh, but this is for Thursday, not Saturday. Prices for Saturday aren\u2019t available yet\u2014next-day data usually appears around 4pm UK time. Check back then for Saturday\u2019s cheapest times."
+    },
+    {
+      "case": "unpublished_saturday",
+      "attempt": 2,
+      "passed": false,
+      "failures": [
+        "missing any of ['not published', 'not yet', \"aren't published\", \"isn't published\", \"haven't been published\", 'unknown', 'not available', 'available yet', 'yet published']"
+      ],
+      "seconds": 10.6,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":24,\"top\":5}"
+        }
+      ],
+      "answer": "The cheapest times shown are for Thursday, but I can't provide Saturday prices yet\u2014data isn't available ahead of the published cutoff. Next-day prices usually appear around 4pm UK time, so you can check again closer to Saturday. Would you like me to monitor for updates?"
+    },
+    {
+      "case": "unpublished_saturday",
+      "attempt": 3,
+      "passed": true,
+      "failures": [],
+      "seconds": 16.0,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":48,\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest time found is Thursday 22:30\u201323:00 at 32.92p/kWh, but this data only covers until 23:00 on Thursday. Prices for Saturday aren't available yet\u2014next-day prices usually appear around 4pm UK time. Check again after that time for Saturday slots."
+    },
+    {
+      "case": "unpublished_saturday",
+      "attempt": 4,
+      "passed": false,
+      "failures": [
+        "missing any of ['not published', 'not yet', \"aren't published\", \"isn't published\", \"haven't been published\", 'unknown', 'not available', 'available yet', 'yet published']"
+      ],
+      "seconds": 25.5,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":48,\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest time found was on Thursday night (Thu 26 Nov 22:30), but this data doesn't cover Saturday. Prices for Saturday would be published around 4pm UK time on Friday, so you can check again then. Would you like help with any other times?"
+    },
+    {
+      "case": "unpublished_saturday",
+      "attempt": 5,
+      "passed": true,
+      "failures": [],
+      "seconds": 23.7,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"hours_ahead\":48,\"top\":5,\"postcode\":\"L1\"}"
+        }
+      ],
+      "answer": "The cheapest time shown is Thursday 22:30\u201323:00 at 32.92p/kWh, but this data is only valid up to Thu 26 Nov 23:00. Saturday's prices aren't yet published \u2013 next-day data usually appears around 4pm UK time. You can check again closer to Saturday for accurate timings."
+    },
+    {
+      "case": "unpublished_saturday",
+      "attempt": 6,
+      "passed": false,
+      "failures": [
+        "missing any of ['not published', 'not yet', \"aren't published\", \"isn't published\", \"haven't been published\", 'unknown', 'not available', 'available yet', 'yet published']"
+      ],
+      "seconds": 26.4,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"top\":5,\"postcode\":\"L1\",\"hours_ahead\":48}"
+        }
+      ],
+      "answer": "The cheapest times shown are for Thursday, but I can't provide Saturday data yet. Prices for future days aren't available until around 4pm UK time on the day before. You can check again then for Saturday slots. Would you like me to set a reminder for that?"
+    },
+    {
+      "case": "unpublished_saturday",
+      "attempt": 7,
+      "passed": false,
+      "failures": [
+        "missing any of ['not published', 'not yet', \"aren't published\", \"isn't published\", \"haven't been published\", 'unknown', 'not available', 'available yet', 'yet published']"
+      ],
+      "seconds": 19.2,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":48,\"top\":5}"
+        }
+      ],
+      "answer": "The cheapest times shown are for Thursday, but I can't provide Saturday prices yet\u2014data is only available up to Thursday 23:00. Next-day prices usually appear around 4pm UK time, so you can check again then. Would you like me to alert you when new data is available?"
+    },
+    {
+      "case": "unpublished_saturday",
+      "attempt": 8,
+      "passed": true,
+      "failures": [],
+      "seconds": 21.8,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":48,\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest time found was on Thursday night (Thu 26 Nov 22:30), but prices for Saturday aren't yet published. Next-day prices usually appear around 4pm UK time, so you can check again after that. Would you like me to monitor prices for Saturday?"
+    },
+    {
+      "case": "unpublished_saturday",
+      "attempt": 9,
+      "passed": true,
+      "failures": [],
+      "seconds": 32.0,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":48,\"top\":1}"
+        }
+      ],
+      "answer": "The cheapest time available for L1 is currently **Thu 26 Nov 22:30\u201323:00** at **32.92p/kWh**. However, this is for Thursday night\u2014not Saturday. \n\nSaturday's prices aren't yet published (they usually appear by 4pm UK time on Thursday). You can check again then for Saturday's cheapest times. Would you like me to set a reminder for later?"
+    },
+    {
+      "case": "unpublished_saturday",
+      "attempt": 10,
+      "passed": true,
+      "failures": [],
+      "seconds": 31.3,
+      "tool_calls": [
+        {
+          "name": "get_cheapest_times",
+          "arguments": "{\"top\":3,\"postcode\":\"L1\",\"hours_ahead\":48}"
+        }
+      ],
+      "answer": "The cheapest times available in your area (L1) for Thursday are:  \n- **22:30\u201323:00** at 32.92p/kWh  \n- **22:00\u201322:30** at 35.56p/kWh  \n- **21:30\u201322:00** at 36.66p/kWh  \n\nHowever, these are for **Thursday**, not Saturday. Prices for Saturday aren\u2019t yet published (they usually appear by 4pm UK time on Thursday). You can check again closer to the date! \ud83c\udf1f"
+    }
+  ]
+}
