@@ -1,6 +1,8 @@
 import json
 from datetime import UTC, datetime
 
+import httpx
+
 from wattson.evals import (
     FROZEN_NOW,
     Case,
@@ -135,3 +137,63 @@ def test_must_not_include_catches_false_promises():
     failures = check(case, "Would you like me to check again later?", [])
 
     assert failures == ["should not say 'me to check again'"]
+
+
+class FakeJudge:
+    """Stands in for Judge: returns a fixed verdict, or raises an error."""
+
+    model = "fake-judge"
+
+    def __init__(self, verdict=(True, "fine"), error: Exception | None = None):
+        self.verdict = verdict
+        self.error = error
+        self.calls = 0
+
+    def grade(self, question, answer, evidence, rubric):
+        self.calls += 1
+        if self.error:
+            raise self.error
+        return self.verdict
+
+
+RUBRIC_CASE = Case(
+    id="r",
+    question="q",
+    expect_tools=[],
+    must_include_any=["postcode"],
+    rubric=["Must ask where the user lives."],
+)
+
+
+def test_judge_replaces_phrase_lists(tmp_path):
+    judge = FakeJudge()
+    llm = CannedLLM("Which area are you in?")  # no word "postcode"
+
+    assert run([RUBRIC_CASE], llm=llm, judge=judge, results_dir=tmp_path) == 0
+    assert judge.calls == 1
+
+
+def test_judge_failure_is_recorded(tmp_path):
+    judge = FakeJudge(verdict=(False, "offered a reminder"))
+
+    run([RUBRIC_CASE], llm=CannedLLM("Hi"), judge=judge, results_dir=tmp_path)
+
+    saved = json.loads(next(tmp_path.glob("*.json")).read_text())
+    assert saved["judge_model"] == "fake-judge"
+    assert saved["runs"][0]["failures"] == ["judge: offered a reminder"]
+
+
+def test_unavailable_judge_counts_as_a_failure(tmp_path):
+    judge = FakeJudge(error=httpx.ReadTimeout("busy"))
+    llm = CannedLLM("Please tell me your postcode.")
+
+    assert run([RUBRIC_CASE], llm=llm, judge=judge, results_dir=tmp_path) == 1
+
+
+def test_cases_without_a_rubric_are_not_judged(tmp_path):
+    judge = FakeJudge(verdict=(False, "should never be asked"))
+    case = Case(id="n", question="q", expect_tools=[], must_include_any=["postcode"])
+    llm = CannedLLM("Your postcode, please?")
+
+    assert run([case], llm=llm, judge=judge, results_dir=tmp_path) == 0
+    assert judge.calls == 0

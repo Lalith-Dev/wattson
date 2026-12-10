@@ -11,7 +11,7 @@ import httpx
 
 from wattson.agent import Agent
 from wattson.evals import ROOT, frozen_tools, load_cases
-from wattson.judge import Judge
+from wattson.judge import Judge, describe
 from wattson.llm import FunctionCall, ToolCall
 
 LABELS = ROOT / "evals" / "judge_labels.json"
@@ -25,13 +25,6 @@ def evidence_for(tool_calls: list[dict[str, str]]) -> str:
         tool_call = ToolCall(id=f"call_{i}", function=FunctionCall(**call))
         results.append(json.dumps(agent.run_tool(tool_call)))
     return "\n".join(results)
-
-
-def describe(exc: httpx.HTTPError) -> str:
-    """'HTTP 429' is far more useful than 'HTTPStatusError'."""
-    if isinstance(exc, httpx.HTTPStatusError):
-        return f"HTTP {exc.response.status_code}"
-    return exc.__class__.__name__
 
 
 def main(argv: list[str] | None = None) -> int:

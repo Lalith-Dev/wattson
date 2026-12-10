@@ -12,8 +12,11 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+import httpx
+
 from wattson.agent import Agent
 from wattson.carbon import RegionalForecastResponse
+from wattson.judge import Judge, describe
 from wattson.llm import LLMClient, LLMSettings, Message
 from wattson.octopus import UnitRate
 from wattson.tools import EnergyTools
@@ -84,8 +87,13 @@ def tool_calls_in(trace: list[Message]) -> list[dict[str, str]]:
     ]
 
 
-def check(case: Case, answer: str, trace: list[Message]) -> list[str]:
-    """Return a list of failures. An empty list means the case passed."""
+def check(
+    case: Case, answer: str, trace: list[Message], phrases: bool = True
+) -> list[str]:
+    """Return a list of failures. An empty list means the case passed.
+
+    phrases=False skips the fuzzy word lists, for cases a judge grades instead.
+    """
     failures = []
     text = normalise(answer)
 
@@ -98,14 +106,15 @@ def check(case: Case, answer: str, trace: list[Message]) -> list[str]:
         if normalise(phrase) not in text:
             failures.append(f"missing {phrase!r}")
 
-    if case.must_include_any and not any(
-        normalise(p) in text for p in case.must_include_any
-    ):
-        failures.append(f"missing any of {case.must_include_any}")
+    if phrases:
+        if case.must_include_any and not any(
+            normalise(p) in text for p in case.must_include_any
+        ):
+            failures.append(f"missing any of {case.must_include_any}")
 
-    for phrase in case.must_not_include:
-        if normalise(phrase) in text:
-            failures.append(f"should not say {phrase!r}")
+        for phrase in case.must_not_include:
+            if normalise(phrase) in text:
+                failures.append(f"should not say {phrase!r}")
 
     evidence = " ".join(m.content or "" for m in trace if m.role in ("user", "tool"))
     for number in NUMBER.findall(answer):
@@ -113,6 +122,18 @@ def check(case: Case, answer: str, trace: list[Message]) -> list[str]:
             failures.append(f"invented number {number!r} (not in any tool result)")
 
     return failures
+
+
+def judge_failures(
+    judge: Judge, case: Case, answer: str, trace: list[Message]
+) -> list[str]:
+    """Ask the judge to grade the answer against the case's rubric."""
+    evidence = "\n".join(m.content or "" for m in trace if m.role == "tool")
+    try:
+        passed, reason = judge.grade(case.question, answer, evidence, case.rubric)
+    except httpx.HTTPError as exc:
+        return [f"judge unavailable ({describe(exc)})"]  # ungraded is not a pass
+    return [] if passed else [f"judge: {reason}"]
 
 
 def load_cases(path: Path = CASES) -> list[Case]:
@@ -125,6 +146,7 @@ def run(
     verbose: bool = False,
     llm: LLMClient | None = None,
     results_dir: Path = RESULTS,
+    judge: Judge | None = None,
 ) -> int:
     """Run every case `repeats` times, print a report and save it as JSON."""
     model = llm.settings.model if llm else LLMSettings().model
@@ -140,7 +162,10 @@ def run(
             answer = agent.ask(case.question)
             seconds = time.perf_counter() - started
 
-            failures = check(case, answer, agent.trace)
+            judged = judge is not None and bool(case.rubric)
+            failures = check(case, answer, agent.trace, phrases=not judged)
+            if judged:
+                failures += judge_failures(judge, case, answer, agent.trace)
             tool_calls = tool_calls_in(agent.trace)
             passes += not failures
             records.append(
@@ -149,6 +174,7 @@ def run(
                     "attempt": attempt,
                     "passed": not failures,
                     "failures": failures,
+                    "judged": judged,
                     "seconds": round(seconds, 1),
                     "tool_calls": tool_calls,
                     "answer": answer,
@@ -167,13 +193,16 @@ def run(
 
     total = len(cases) * repeats
     passed = sum(pass_counts.values())
-    print(f"\nModel: {model} | pass rate: {passed}/{total} ({passed / total:.0%})")
+    judge_model = judge.model if judge else None
+    print(f"\nModel: {model} | judge: {judge_model} | pass rate: ", end="")
+    print(f"{passed}/{total} ({passed / total:.0%})")
 
     run_at = datetime.now(UTC)
     results_dir.mkdir(parents=True, exist_ok=True)
     path = results_dir / f"{run_at:%Y-%m-%dT%H%M%S}_{model.replace(':', '-')}.json"
     summary = {
         "model": model,
+        "judge_model": judge_model,
         "run_at": run_at.isoformat(timespec="seconds"),
         "repeats": repeats,
         "pass_rate": round(passed / total, 3),
@@ -191,12 +220,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repeats", type=int, default=1, help="runs per case")
     parser.add_argument("-v", "--verbose", action="store_true", help="show answers")
     parser.add_argument("--case", action="append", help="only run this case id")
+    parser.add_argument("--judge", action="store_true", help="grade rubrics by LLM")
     args = parser.parse_args(argv)
 
     cases = load_cases()
     if args.case:
         cases = [case for case in cases if case.id in args.case]
-    return run(cases, repeats=args.repeats, verbose=args.verbose)
+    judge = Judge() if args.judge else None
+    return run(cases, repeats=args.repeats, verbose=args.verbose, judge=judge)
 
 
 if __name__ == "__main__":

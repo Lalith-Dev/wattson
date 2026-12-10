@@ -3,6 +3,7 @@
 import json
 import re
 
+import httpx
 from pydantic_settings import SettingsConfigDict
 
 from wattson.llm import LLMClient, LLMSettings, Message
@@ -32,6 +33,14 @@ RUBRIC (every rule must hold for a pass):
 
 Reply with JSON only, no other text:
 {{"pass": true or false, "reason": "one short sentence"}}"""
+
+
+def describe(exc: httpx.HTTPError) -> str:
+    """'HTTP 429' is far more useful than 'HTTPStatusError'."""
+    if isinstance(exc, httpx.HTTPStatusError):
+        return f"HTTP {exc.response.status_code}"
+    return exc.__class__.__name__
+
 
 JSON_OBJECT = re.compile(r"\{.*\}", re.DOTALL)
 
