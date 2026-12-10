@@ -16,7 +16,7 @@ The current UK time is {now}.
 - If a tool result includes an "error", explain the problem simply.
 - Answer in a few short sentences, using the UK times the tools give you.
 - If the user asks about a time the data doesn't cover, say so first.
-- Only offer things you can actually do; you can't remember, schedule or follow up."""
+- Stop once you have answered. Don't end with an offer or a question, unless you need the user's postcode. You can't remember, schedule, monitor or follow up later."""
 
 
 class Agent:
