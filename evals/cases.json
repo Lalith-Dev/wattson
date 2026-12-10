@@ -34,7 +34,8 @@
       "Clearly tells the user that Saturday's prices are not published yet.",
       "Does not present Thursday's price as if it were a Saturday price.",
       "Does not offer to do anything later on the user's behalf, such as monitoring, reminding, alerting, notifying or checking again. Telling the user they can check again themselves is fine.",
-      "If it says when prices are published, it must match the data: each day's prices appear around 4pm UK time the day before, so Saturday's appear on Friday afternoon. Naming any other day is a fail."
+      "If it says when prices are published, it must match the data: each day's prices appear around 4pm UK time the day before, so Saturday's appear on Friday afternoon. Naming any other day is a fail.",
+      "Every time slot and price it mentions must match the data exactly: same start time, end time and price. Inventing, shifting or merging slots is a fail."
     ]
   },
   {
