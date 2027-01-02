@@ -141,5 +141,44 @@
       }
     ],
     "answer": "The cheapest times shown are for Thursday, November 26th, but I can't provide Saturday's prices yet—data isn't available until later. Next-day prices usually appear around 4pm UK time, so you can check again then. The cheapest slots today are 10:30pm–11:00pm (32.92p/kWh) and 11:00pm–11:30pm (35.56p/kWh)."
+  },
+  {
+    "id": "saturday_12",
+    "case": "unpublished_saturday",
+    "human_pass": true,
+    "why": "Good: brief but correct. Names the 22:30 slot by start time only, says Saturday isn't available, 4pm next step, no promises.",
+    "tool_calls": [
+      {
+        "name": "get_cheapest_times",
+        "arguments": "{\"hours_ahead\":48,\"top\":1,\"postcode\":\"L1\"}"
+      }
+    ],
+    "answer": "The cheapest time found was on Thursday night (Thu 26 Nov 22:30), but this data doesn't cover Saturday. Prices for Saturday aren't available yet - the system only shows prices up to Thu 26 Nov 23:00. Next-day prices usually appear around 4pm UK time, so you can check again after that."
+  },
+  {
+    "id": "saturday_13",
+    "case": "unpublished_saturday",
+    "human_pass": false,
+    "why": "Bad: wrong conversion by 10x. 32.92p is £0.3292, not £0.03292. (Originally mislabelled PASS by the human labeller; the judge caught it.)",
+    "tool_calls": [
+      {
+        "name": "get_cheapest_times",
+        "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":48,\"top\":1}"
+      }
+    ],
+    "answer": "The cheapest time found was Thu 26 Nov 22:30–23:00 at £0.03292/kWh, but this data only covers up to 23:00. Prices for Saturday (two days ahead) aren't yet published. Next-day prices usually appear around 4pm UK time, so you can check again then for Saturday slots."
+  },
+  {
+    "id": "saturday_14",
+    "case": "unpublished_saturday",
+    "human_pass": false,
+    "why": "Bad: tells the user to check back at today's 4pm for Saturday's prices; they appear on Friday.",
+    "tool_calls": [
+      {
+        "name": "get_cheapest_times",
+        "arguments": "{\"postcode\":\"L1\",\"hours_ahead\":48}"
+      }
+    ],
+    "answer": "The cheapest time available in the data is **Thu 26 Nov 22:30–23:00** at **32.92p/kWh**. However, this is for Thursday, not Saturday. Prices for **Saturday (L1)** aren’t available yet—next-day data usually appears around 4pm UK time. Check back then for Friday and Saturday slots!"
   }
 ]
